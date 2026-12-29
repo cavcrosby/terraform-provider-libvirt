@@ -117,6 +117,10 @@ func run() error {
 		if err := generateConvert([]*generator.StructIR{s}, outputDir, fileName); err != nil {
 			return fmt.Errorf("generating conversions for %s: %w", s.Name, err)
 		}
+
+		if err := generateDataSourceSchema([]*generator.StructIR{s}, outputDir, fileName); err != nil {
+			return fmt.Errorf("generating data source schema for %s: %w", s.Name, err)
+		}
 	}
 
 	fmt.Printf("Generated %d structs (%d top-level, %d total fields) in %s/\n", len(structs), topLevelCount, totalFields, outputDir)
@@ -159,6 +163,26 @@ func generateSchema(structs []*generator.StructIR, outputDir, resourceName strin
 	outputPath := filepath.Join(outputDir, fmt.Sprintf("%s_schema.gen.go", resourceName))
 	if err := os.WriteFile(outputPath, []byte(code), 0644); err != nil {
 		return fmt.Errorf("writing schema file: %w", err)
+	}
+
+	return nil
+}
+
+func generateDataSourceSchema(structs []*generator.StructIR, outputDir, resourceName string) error {
+	templatePath := "internal/codegen/templates/datasource_schema.go.tmpl"
+	gen, err := generator.NewSchemaGenerator(templatePath)
+	if err != nil {
+		return err
+	}
+
+	code, err := gen.Generate(structs)
+	if err != nil {
+		return err
+	}
+
+	outputPath := filepath.Join(outputDir, fmt.Sprintf("%s_datasource_schema.gen.go", resourceName))
+	if err := os.WriteFile(outputPath, []byte(code), 0644); err != nil {
+		return fmt.Errorf("writing data source schema file: %w", err)
 	}
 
 	return nil

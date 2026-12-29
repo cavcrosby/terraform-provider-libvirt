@@ -1,0 +1,23 @@
+---
+page_title: "{{.Type}} {{.Name}} - {{.ProviderName}}"
+subcategory: ""
+description: |-
+{{ .Description | plainmarkdown | trimspace | prefixlines "  " }}
+---
+
+# {{.Name}} ({{.Type}})
+
+{{ .Description | trimspace }}
+
+Look up the domain with exactly one of `name` or `uuid`. By default the live definition is read; set
+`inactive = true` to read the persistent definition instead (`VIR_DOMAIN_XML_INACTIVE`). Runtime-only
+values such as `id` are only reported in the live definition.
+
+Unlike the `libvirt_domain` resource, every attribute reported by libvirt is populated, including values
+filled in by libvirt (machine type, PCI addresses, MAC addresses, aliases, and so on).
+
+## Example Usage
+
+{{tffile "examples/data-sources/libvirt_domain/data-source.tf"}}
+
+{{ .SchemaMarkdown | trimspace }}
